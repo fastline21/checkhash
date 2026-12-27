@@ -1,17 +1,16 @@
-name: Build & Release CheckHash (Portable)
+name: CI (Build & Test)
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  ci:
     strategy:
       fail-fast: false
       matrix:
@@ -49,36 +48,7 @@ jobs:
       - name: Run Rust tests
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
-      - name: Build Portable Windows checkhash.exe
-        if: matrix.platform == 'windows-latest'
+      - name: Verify production build
         run: |
           npm run build
-          cargo build --release --manifest-path src-tauri/Cargo.toml
-
-      - name: Publish Portable Windows checkhash.exe to Release
-        if: matrix.platform == 'windows-latest' && startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          TAG="${{ github.ref_name }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "src-tauri/target/release/checkhash.exe" --clobber
-          else
-            gh release create "$TAG" "src-tauri/target/release/checkhash.exe" \
-              --title "CheckHash $TAG" \
-              --notes "Portable CheckHash releases: Windows (`checkhash.exe`) and universal Linux (`.AppImage`)."
-          fi
-
-      - name: Build & Publish Portable Linux AppImage
-        if: matrix.platform == 'ubuntu-22.04'
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          args: "--bundles appimage"
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('CheckHash {0}', github.ref_name) || '' }}
-          releaseBody: "Portable CheckHash releases: Windows (`checkhash.exe`) and universal Linux (`.AppImage`)."
-          releaseDraft: false
-          prerelease: false
+          cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol

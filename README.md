@@ -19,6 +19,35 @@
 
 ---
 
+## Download & First-Run
+
+Download the latest portable release for **Windows** (`.zip`) or **Linux** (`.AppImage`) from the **GitHub Releases** page.
+
+### Windows First-Run Note
+CheckHash is distributed as a free, unsigned portable build. If Windows Defender SmartScreen displays **"Windows protected your PC"**:
+- Click **More info → Run anyway**, **or**
+- Right-click the downloaded `.zip` file → **Properties** → check **Unblock** → **Apply** before extracting.
+
+### Linux (`.AppImage`)
+Make the AppImage executable before launching:
+```bash
+chmod +x CheckHash-*.AppImage
+./CheckHash-*.AppImage
+```
+
+### Verifying Downloads (`SHA256SUMS.txt`)
+Each release includes a `SHA256SUMS.txt` file and GitHub build provenance attestations. Verify your download:
+```bash
+# Linux / macOS
+sha256sum -c SHA256SUMS.txt
+```
+```powershell
+# Windows PowerShell
+Get-FileHash CheckHash-*-win-x64-portable.zip -Algorithm SHA256
+```
+
+---
+
 ## Desktop GUI Development & Build
 
 ### Prerequisites
@@ -42,7 +71,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 ### Build Portable Standalone Binary
 ```bash
 npm run build
-cargo build --release --manifest-path src-tauri/Cargo.toml
+cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
 ```
 - **Windows output**: `src-tauri/target/release/checkhash.exe`
 - **Linux output**: `src-tauri/target/release/checkhash`
@@ -77,4 +106,4 @@ Follow the interactive prompts to select an algorithm and target directory.
 
 ## License
 
-MIT
+Copyright © 2024-present Faci-Tech. All rights reserved. Free for personal and internal use; bundling, modification, or redistribution requires prior written permission. See [LICENSE](LICENSE) for full terms.
