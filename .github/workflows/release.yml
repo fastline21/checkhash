@@ -11,6 +11,55 @@ permissions:
   attestations: write
 
 jobs:
+  notify-start:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Discord (Build Started)
+        env:
+          DISCORD_BUILDS_WEBHOOK: ${{ secrets.DISCORD_BUILDS_WEBHOOK }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$DISCORD_BUILDS_WEBHOOK" ]; then
+            echo "DISCORD_BUILDS_WEBHOOK not set; skipping notification."
+            exit 0
+          fi
+
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          PAYLOAD=$(jq -n \
+            --arg username "CheckHash • Builds" \
+            --arg content "⏳ **[CheckHash]** Build Started (\`${REF_NAME}\`)" \
+            --arg title "Build Started — ${REF_NAME}" \
+            --arg desc "Building portable releases for Windows (.zip) and Linux (.AppImage)..." \
+            --arg sha "$SHORT_SHA" \
+            --arg actor "$ACTOR" \
+            --arg url "$RUN_URL" \
+            --arg footer "Faci-Tech • checkhash" \
+            --argjson color 16753920 \
+            '{
+              username: $username,
+              content: $content,
+              embeds: [{
+                title: $title,
+                description: $desc,
+                url: $url,
+                color: $color,
+                fields: [
+                  { name: "Commit", value: ("`" + $sha + "`"), inline: true },
+                  { name: "Triggered By", value: $actor, inline: true },
+                  { name: "Workflow Run", value: $url, inline: false }
+                ],
+                footer: { text: $footer }
+              }]
+            }')
+
+          curl -sS -f -X POST \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$DISCORD_BUILDS_WEBHOOK"
+
   build-windows:
     runs-on: windows-latest
     steps:
