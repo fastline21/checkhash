@@ -106,4 +106,4 @@ Follow the interactive prompts to select an algorithm and target directory.
 
 ## License
 
-MIT
+Copyright © 2024-present Faci-Tech. All rights reserved. Free for personal and internal use; bundling, modification, or redistribution requires prior written permission. See [LICENSE](LICENSE) for full terms.

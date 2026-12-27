@@ -3,6 +3,7 @@ name = "checkhash-gui"
 version = "1.0.0"
 description = "Fast, lightweight cross-platform file checksum & integrity checker"
 authors = ["Joshwa Facistol"]
+license-file = "../LICENSE"
 edition = "2021"
 
 [lib]
