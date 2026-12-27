@@ -3,6 +3,7 @@ name = "checkhash-gui"
 version = "1.0.0"
 description = "Fast, lightweight cross-platform file checksum & integrity checker"
 authors = ["Joshwa Facistol"]
+license-file = "../LICENSE"
 edition = "2021"
 
 [lib]
@@ -34,3 +35,6 @@ crc32fast = "1.4"
 
 [dev-dependencies]
 tempfile = "3"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

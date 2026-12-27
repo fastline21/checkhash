@@ -180,3 +180,4 @@ src-tauri/target/
 process.log
 test-results/
 playwright-report/
+.agents/
