@@ -170,3 +170,101 @@ jobs:
               --title "CheckHash $TAG" \
               --notes-file release-notes.md
           fi
+
+      - name: Notify Discord (Release Published)
+        env:
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+        run: |
+          if [ -z "$DISCORD_RELEASES_WEBHOOK" ]; then
+            echo "DISCORD_RELEASES_WEBHOOK not set; skipping notification."
+            exit 0
+          fi
+
+          PAYLOAD=$(jq -n \
+            --arg username "CheckHash • Releases" \
+            --arg content "🚀 **[CheckHash]** \`${REF_NAME}\` is now live!" \
+            --arg title "CheckHash ${REF_NAME} Released" \
+            --arg desc "Portable builds for Windows (.zip) and Linux (.AppImage) are now available." \
+            --arg url "$RELEASE_URL" \
+            --arg footer "Faci-Tech • checkhash" \
+            --argjson color 3447003 \
+            '{
+              username: $username,
+              content: $content,
+              embeds: [{
+                title: $title,
+                description: $desc,
+                url: $url,
+                color: $color,
+                footer: { text: $footer }
+              }]
+            }')
+
+          curl -sS -f -X POST \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$DISCORD_RELEASES_WEBHOOK"
+
+  notify-build:
+    runs-on: ubuntu-latest
+    needs: [build-windows, build-linux]
+    if: always()
+    steps:
+      - name: Notify Discord (Build Status)
+        env:
+          DISCORD_BUILDS_WEBHOOK: ${{ secrets.DISCORD_BUILDS_WEBHOOK }}
+          WIN_RESULT: ${{ needs.build-windows.result }}
+          LINUX_RESULT: ${{ needs.build-linux.result }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$DISCORD_BUILDS_WEBHOOK" ]; then
+            echo "DISCORD_BUILDS_WEBHOOK not set; skipping notification."
+            exit 0
+          fi
+
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          if [ "$WIN_RESULT" = "success" ] && [ "$LINUX_RESULT" = "success" ]; then
+            STATUS="Passed"
+            EMOJI="✅"
+            COLOR=3066993
+          else
+            STATUS="Failed"
+            EMOJI="❌"
+            COLOR=15158332
+          fi
+
+          PAYLOAD=$(jq -n \
+            --arg username "CheckHash • Builds" \
+            --arg content "${EMOJI} **[CheckHash]** Build ${STATUS} (\`${REF_NAME}\`)" \
+            --arg title "Build Status — ${REF_NAME}" \
+            --arg win "$WIN_RESULT" \
+            --arg linux "$LINUX_RESULT" \
+            --arg sha "$SHORT_SHA" \
+            --arg url "$RUN_URL" \
+            --arg footer "Faci-Tech • checkhash" \
+            --argjson color "$COLOR" \
+            '{
+              username: $username,
+              content: $content,
+              embeds: [{
+                title: $title,
+                url: $url,
+                color: $color,
+                fields: [
+                  { name: "Windows", value: $win, inline: true },
+                  { name: "Linux", value: $linux, inline: true },
+                  { name: "Commit", value: ("`" + $sha + "`"), inline: true },
+                  { name: "Workflow Run", value: $url, inline: false }
+                ],
+                footer: { text: $footer }
+              }]
+            }')
+
+          curl -sS -f -X POST \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$DISCORD_BUILDS_WEBHOOK"
