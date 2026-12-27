@@ -172,3 +172,11 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Node / Tauri GUI
+node_modules/
+dist/
+src-tauri/target/
+process.log
+test-results/
+playwright-report/
