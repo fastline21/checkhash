@@ -53,7 +53,7 @@ jobs:
         if: matrix.platform == 'windows-latest'
         run: |
           npm run build
-          cargo build --release --manifest-path src-tauri/Cargo.toml
+          cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
 
       - name: Publish Portable Windows checkhash.exe to Release
         if: matrix.platform == 'windows-latest' && startsWith(github.ref, 'refs/tags/v')
