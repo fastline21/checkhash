@@ -205,17 +205,19 @@ jobs:
           EOF
 
           TAG="${{ github.ref_name }}"
+          REPO="${{ github.repository }}"
           ASSETS=(
             "dist-release/CheckHash-${TAG}-win-x64-portable.zip"
             "dist-release/CheckHash-${TAG}-linux-x86_64.AppImage"
             "dist-release/SHA256SUMS.txt"
           )
 
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${ASSETS[@]}" --clobber
-            gh release edit "$TAG" --title "CheckHash $TAG" --notes-file release-notes.md
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --repo "$REPO" --clobber
+            gh release edit "$TAG" --repo "$REPO" --title "CheckHash $TAG" --notes-file release-notes.md
           else
             gh release create "$TAG" "${ASSETS[@]}" \
+              --repo "$REPO" \
               --title "CheckHash $TAG" \
               --notes-file release-notes.md
           fi
