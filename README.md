@@ -19,6 +19,35 @@
 
 ---
 
+## Download & First-Run
+
+Download the latest portable release for **Windows** (`.zip`) or **Linux** (`.AppImage`) from the **GitHub Releases** page.
+
+### Windows First-Run Note
+CheckHash is distributed as a free, unsigned portable build. If Windows Defender SmartScreen displays **"Windows protected your PC"**:
+- Click **More info → Run anyway**, **or**
+- Right-click the downloaded `.zip` file → **Properties** → check **Unblock** → **Apply** before extracting.
+
+### Linux (`.AppImage`)
+Make the AppImage executable before launching:
+```bash
+chmod +x CheckHash-*.AppImage
+./CheckHash-*.AppImage
+```
+
+### Verifying Downloads (`SHA256SUMS.txt`)
+Each release includes a `SHA256SUMS.txt` file and GitHub build provenance attestations. Verify your download:
+```bash
+# Linux / macOS
+sha256sum -c SHA256SUMS.txt
+```
+```powershell
+# Windows PowerShell
+Get-FileHash CheckHash-*-win-x64-portable.zip -Algorithm SHA256
+```
+
+---
+
 ## Desktop GUI Development & Build
 
 ### Prerequisites
