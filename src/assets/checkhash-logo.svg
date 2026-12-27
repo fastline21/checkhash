@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" height="500">
+  <g id="CheckHash-Mark">
+    <polygon id="Left-Vertical-TopLeft-Cyan" points="191.25,20.25 260.25,20.25 163.86,479.25 94.86,479.25 154.5,195.25 61.0,195.25 74.75,129.75 168.25,129.75" fill="#01CBF6"/>
+    <polygon id="TopRight-Stub-Cyan" points="414.25,129.75 507.75,129.75 494.0,195.25 400.5,195.25" fill="#01CBF6"/>
+    <polygon id="TopCenter-Bridge-White" points="237.25,129.75 346.25,129.75 332.5,195.25 223.5,195.25" fill="#FFFFFF"/>
+    <polygon id="BottomCenter-Notched-White" points="200.5,304.75 377.5,304.75 361.49,380.99 302.75,322.25 254.25,370.75 186.64,370.75" fill="#FFFFFF"/>
+    <polygon id="BottomLeft-Stub-Red" points="37.25,304.75 131.5,304.75 117.64,370.75 23.39,370.75" fill="#FD3B31"/>
+    <polygon id="Right-Vertical-Red" points="369.25,20.25 437.25,20.25 377.5,304.75 309.5,304.75" fill="#FD3B31"/>
+    <polygon id="Checkmark-45deg-Red" points="255.25,369.75 302.75,322.25 365.25,384.75 528.75,221.25 576.25,268.75 365.25,479.75" fill="#FD3B31"/>
+  </g>
+</svg>

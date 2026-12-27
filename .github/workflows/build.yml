@@ -1,0 +1,84 @@
+name: Build & Release CheckHash (Portable)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+          - platform: ubuntu-22.04
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Run Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Portable Windows checkhash.exe
+        if: matrix.platform == 'windows-latest'
+        run: |
+          npm run build
+          cargo build --release --manifest-path src-tauri/Cargo.toml
+
+      - name: Publish Portable Windows checkhash.exe to Release
+        if: matrix.platform == 'windows-latest' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TAG="${{ github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "src-tauri/target/release/checkhash.exe" --clobber
+          else
+            gh release create "$TAG" "src-tauri/target/release/checkhash.exe" \
+              --title "CheckHash $TAG" \
+              --notes "Portable CheckHash releases: Windows (`checkhash.exe`) and universal Linux (`.AppImage`)."
+          fi
+
+      - name: Build & Publish Portable Linux AppImage
+        if: matrix.platform == 'ubuntu-22.04'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: "--bundles appimage"
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('CheckHash {0}', github.ref_name) || '' }}
+          releaseBody: "Portable CheckHash releases: Windows (`checkhash.exe`) and universal Linux (`.AppImage`)."
+          releaseDraft: false
+          prerelease: false
