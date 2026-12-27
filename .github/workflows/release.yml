@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Run Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
       - name: Build standalone Windows executable
         run: npx tauri build --no-bundle
 
@@ -80,6 +83,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Run Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Build Linux AppImage
         run: npx tauri build --bundles appimage
@@ -149,9 +155,18 @@ jobs:
           ```
           EOF
 
-          gh release create "${{ github.ref_name }}" \
-            dist-release/CheckHash-${{ github.ref_name }}-win-x64-portable.zip \
-            dist-release/CheckHash-${{ github.ref_name }}-linux-x86_64.AppImage \
-            dist-release/SHA256SUMS.txt \
-            --title "CheckHash ${{ github.ref_name }}" \
-            --notes-file release-notes.md
+          TAG="${{ github.ref_name }}"
+          ASSETS=(
+            "dist-release/CheckHash-${TAG}-win-x64-portable.zip"
+            "dist-release/CheckHash-${TAG}-linux-x86_64.AppImage"
+            "dist-release/SHA256SUMS.txt"
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            gh release edit "$TAG" --title "CheckHash $TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "CheckHash $TAG" \
+              --notes-file release-notes.md
+          fi
