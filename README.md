@@ -42,7 +42,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 ### Build Portable Standalone Binary
 ```bash
 npm run build
-cargo build --release --manifest-path src-tauri/Cargo.toml
+cargo build --release --manifest-path src-tauri/Cargo.toml --features custom-protocol
 ```
 - **Windows output**: `src-tauri/target/release/checkhash.exe`
 - **Linux output**: `src-tauri/target/release/checkhash`
