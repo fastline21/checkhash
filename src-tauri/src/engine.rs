@@ -512,9 +512,10 @@ where
         }
     }
 
-    // Detect missing files (only if validation mode and not cancelled)
+    // Detect missing files (only when scanning a directory in validation mode and not cancelled)
+    let scanning_directory = input_paths.iter().any(|p| p.is_dir());
     let mut missing_count = 0usize;
-    if is_validation && !cancelled {
+    if is_validation && !cancelled && scanning_directory {
         let mut missing_paths: Vec<String> = existing_hashes
             .keys()
             .filter(|k| !seen_rel_paths.contains(*k))
@@ -768,5 +769,46 @@ mod tests {
         .unwrap();
         assert_eq!(s2.matches, 1);
         assert_eq!(s2.mismatches, 0);
+    }
+
+    #[test]
+    fn test_single_file_scan_does_not_mark_other_files_missing() {
+        let dir = tempdir().unwrap();
+        let file_a = dir.path().join("a.txt");
+        let file_b = dir.path().join("b.txt");
+        fs::write(&file_a, b"alpha").unwrap();
+        fs::write(&file_b, b"beta").unwrap();
+        let cancel = AtomicBool::new(false);
+
+        // 1. Scan only a.txt
+        let s1 = run_scan(
+            ScanRequest {
+                paths: vec![file_a.to_string_lossy().to_string()],
+                algorithm: HashAlgorithm::Sha256,
+                save_dir: None,
+            },
+            &cancel,
+            |_| {},
+        )
+        .unwrap();
+        assert_eq!(s1.total_files, 1);
+        assert_eq!(s1.missing_files, 0);
+
+        // 2. Clear and scan only b.txt from the same folder
+        let s2 = run_scan(
+            ScanRequest {
+                paths: vec![file_b.to_string_lossy().to_string()],
+                algorithm: HashAlgorithm::Sha256,
+                save_dir: None,
+            },
+            &cancel,
+            |_| {},
+        )
+        .unwrap();
+        assert_eq!(s2.total_files, 1);
+        assert_eq!(s2.new_files, 1);
+        assert_eq!(s2.missing_files, 0);
+        assert_eq!(s2.results.len(), 1);
+        assert_eq!(s2.results[0].relative_path, "b.txt");
     }
 }
