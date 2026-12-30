@@ -176,6 +176,7 @@ cython_debug/
 # Node / Tauri GUI
 node_modules/
 dist/
+dist-msix/
 src-tauri/target/
 process.log
 test-results/

@@ -1,0 +1,7 @@
+{
+  "packageName": "Faci-Tech.CheckHash",
+  "publisher": "CN=00000000-0000-0000-0000-000000000000",
+  "publisherDisplayName": "Faci-Tech",
+  "displayName": "CheckHash",
+  "description": "Lightweight, offline file hashing and integrity verification utility."
+}

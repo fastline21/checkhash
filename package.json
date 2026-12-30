@@ -9,9 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "sync-skills": "node scripts/sync-skills.mjs",
     "test:e2e": "playwright test",
-    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml"
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "build:msix": "powershell -ExecutionPolicy Bypass -File scripts/build-msix.ps1"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",

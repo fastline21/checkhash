@@ -1,0 +1,42 @@
+name: Build MSIX (Microsoft Store)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-msix:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build unsigned MSIX package
+        shell: pwsh
+        env:
+          MSIX_PACKAGE_NAME: ${{ vars.MSIX_PACKAGE_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+        run: ./scripts/build-msix.ps1
+
+      - name: Upload MSIX workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkhash-msix-x64
+          path: dist-msix/*.msix
+          if-no-files-found: error
